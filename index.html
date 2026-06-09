@@ -1,0 +1,633 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Calculadora de Concesiones — Banca Empresa BGA</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* ── Reset & base ─────────────────────────────────────────────────── */
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --green-900:#0D3D1E;--green-800:#1E5C2E;--green-700:#2E7D41;
+  --green-500:#4CAF74;--green-100:#E8F5E9;--green-50:#F4FAF5;
+  --blue-700:#1565C0;--blue-100:#E3F2FD;
+  --amber-600:#F57C00;--amber-100:#FFF3E0;
+  --red-700:#C62828;--red-100:#FFEBEE;
+  --gray-900:#111827;--gray-700:#374151;--gray-500:#6B7280;
+  --gray-300:#D1D5DB;--gray-100:#F3F4F6;--gray-50:#F9FAFB;
+  --white:#FFFFFF;
+  --radius-sm:6px;--radius-md:10px;--radius-lg:16px;
+  --shadow-sm:0 1px 3px rgba(0,0,0,.08),0 1px 2px rgba(0,0,0,.06);
+  --shadow-md:0 4px 12px rgba(0,0,0,.08),0 2px 6px rgba(0,0,0,.05);
+  --shadow-lg:0 10px 40px rgba(0,0,0,.12),0 4px 16px rgba(0,0,0,.08);
+}
+html{font-size:14px}
+body{font-family:'Inter',sans-serif;background:var(--gray-100);color:var(--gray-900);min-height:100vh;line-height:1.5}
+
+/* ── LOGIN SCREEN ─────────────────────────────────────────────────── */
+#login-screen{
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  min-height:100vh;padding:20px;
+  background:linear-gradient(135deg,#0D3D1E 0%,#1E5C2E 50%,#2E7D41 100%);
+}
+.login-card{
+  background:var(--white);border-radius:20px;
+  padding:40px 36px;width:100%;max-width:400px;
+  box-shadow:var(--shadow-lg);
+  animation:fadeUp .4s ease;
+}
+@keyframes fadeUp{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
+.login-logo{
+  width:56px;height:56px;border-radius:14px;
+  background:var(--green-800);
+  display:flex;align-items:center;justify-content:center;
+  margin:0 auto 20px;
+}
+.login-logo svg{width:28px;height:28px;fill:none;stroke:white;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.login-card h1{font-size:20px;font-weight:700;text-align:center;color:var(--gray-900);margin-bottom:4px}
+.login-card p{font-size:13px;color:var(--gray-500);text-align:center;margin-bottom:28px}
+.login-field{margin-bottom:16px}
+.login-field label{display:block;font-size:12px;font-weight:600;color:var(--gray-700);margin-bottom:6px;text-transform:uppercase;letter-spacing:.04em}
+.login-field input{
+  width:100%;height:44px;padding:0 14px;
+  border-radius:var(--radius-sm);
+  border:1.5px solid var(--gray-300);
+  font-family:'Inter',sans-serif;font-size:14px;
+  color:var(--gray-900);
+  transition:border-color .15s,box-shadow .15s;
+}
+.login-field input:focus{outline:none;border-color:var(--green-700);box-shadow:0 0 0 3px rgba(46,125,65,.12)}
+.login-btn{
+  width:100%;height:46px;
+  background:var(--green-800);color:var(--white);
+  border:none;border-radius:var(--radius-sm);
+  font-family:'Inter',sans-serif;font-size:14px;font-weight:600;
+  cursor:pointer;margin-top:4px;
+  transition:background .15s,box-shadow .15s;
+  box-shadow:0 2px 8px rgba(30,92,46,.3);
+}
+.login-btn:hover{background:var(--green-900);box-shadow:0 4px 14px rgba(30,92,46,.4)}
+.login-error{
+  background:var(--red-100);border:1px solid #FECACA;
+  border-radius:var(--radius-sm);padding:10px 14px;
+  font-size:12px;color:var(--red-700);font-weight:500;
+  text-align:center;margin-top:12px;
+  display:none;
+}
+.login-error.show{display:block;animation:shake .3s ease}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.login-footer{font-size:11px;color:rgba(255,255,255,.5);text-align:center;margin-top:20px}
+
+/* ── APP (oculta hasta login) ─────────────────────────────────────── */
+#app{display:none}
+.app{max-width:1280px;margin:0 auto;padding:24px 20px 48px}
+
+/* ── Top bar ──────────────────────────────────────────────────────── */
+.topbar{
+  display:flex;align-items:center;gap:14px;
+  background:var(--green-800);border-radius:var(--radius-lg);
+  padding:14px 20px;margin-bottom:20px;box-shadow:var(--shadow-md);
+}
+.topbar-logo{
+  width:34px;height:34px;border-radius:8px;
+  background:rgba(255,255,255,.15);
+  display:flex;align-items:center;justify-content:center;flex-shrink:0;
+}
+.topbar-logo svg{width:18px;height:18px;fill:none;stroke:white;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.topbar-title{flex:1}
+.topbar-title h1{font-size:15px;font-weight:600;color:var(--white);letter-spacing:-.01em}
+.topbar-title p{font-size:11px;color:rgba(255,255,255,.65);margin-top:1px}
+.topbar-right{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.topbar-select-wrap{display:flex;align-items:center;gap:8px}
+.topbar-select-wrap label{font-size:11px;color:rgba(255,255,255,.7);white-space:nowrap}
+select#sel{
+  height:36px;padding:0 32px 0 12px;border-radius:var(--radius-sm);
+  border:1.5px solid rgba(255,255,255,.25);background:rgba(255,255,255,.12);
+  color:var(--white);font-family:'Inter',sans-serif;font-size:13px;font-weight:500;
+  min-width:240px;cursor:pointer;appearance:none;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='white' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+  background-repeat:no-repeat;background-position:right 10px center;
+}
+select#sel option{background:#1E5C2E;color:white}
+.logout-btn{
+  height:32px;padding:0 12px;
+  background:rgba(255,255,255,.12);color:rgba(255,255,255,.8);
+  border:1px solid rgba(255,255,255,.2);border-radius:var(--radius-sm);
+  font-family:'Inter',sans-serif;font-size:12px;font-weight:500;
+  cursor:pointer;transition:background .15s;white-space:nowrap;
+}
+.logout-btn:hover{background:rgba(255,255,255,.2)}
+
+/* ── Metric cards ─────────────────────────────────────────────────── */
+.mcards{display:grid;grid-template-columns:repeat(6,1fr);gap:10px;margin-bottom:18px}
+.mc{background:var(--white);border-radius:var(--radius-md);padding:14px 14px 12px;box-shadow:var(--shadow-sm);border:1px solid var(--gray-100);position:relative;overflow:hidden}
+.mc::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:var(--green-700)}
+.mc.blue::before{background:var(--blue-700)}
+.mc-l{font-size:10px;font-weight:500;color:var(--gray-500);text-transform:uppercase;letter-spacing:.05em;margin-bottom:6px}
+.mc-v{font-size:18px;font-weight:700;color:var(--gray-900);font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.mc-v.blu{color:var(--blue-700)}
+.mc-s{font-size:10px;color:var(--gray-500);margin-top:3px}
+
+/* ── Grid ─────────────────────────────────────────────────────────── */
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px}
+.panel{background:var(--white);border-radius:var(--radius-lg);padding:18px 20px;box-shadow:var(--shadow-sm);border:1px solid var(--gray-100)}
+.panel-header{display:flex;align-items:center;gap:8px;padding-bottom:14px;margin-bottom:14px;border-bottom:1px solid var(--gray-100)}
+.panel-icon{width:28px;height:28px;border-radius:7px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.panel-icon.grn{background:var(--green-100)}
+.panel-icon.blu{background:var(--blue-100)}
+.panel-icon svg{width:15px;height:15px;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.panel-icon.grn svg{stroke:var(--green-800)}
+.panel-icon.blu svg{stroke:var(--blue-700)}
+.panel-title{font-size:13px;font-weight:600;color:var(--gray-900)}
+.panel-sub{font-size:11px;color:var(--gray-500);margin-top:1px}
+
+/* ── Input groups ─────────────────────────────────────────────────── */
+.pasivos-box{background:var(--gray-50);border:1px solid var(--gray-200,#E5E7EB);border-radius:var(--radius-md);padding:12px 14px;margin-bottom:10px}
+.pasivos-box-title{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--gray-500);padding-bottom:10px;margin-bottom:10px;border-bottom:1px solid var(--gray-200,#E5E7EB)}
+.inp-group{margin-bottom:10px}
+.inp-group:last-child{margin-bottom:0}
+.inp-group-title{font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:.05em;color:var(--gray-500);margin-bottom:6px}
+.inp-2col{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.inp-block{margin-bottom:0}
+.inp-lbl{font-size:11px;color:var(--gray-600,#4B5563);margin-bottom:3px}
+.inp-row{display:flex;align-items:center;gap:6px}
+.inp-row input[type=number]{
+  height:34px;padding:0 10px;border-radius:var(--radius-sm);
+  border:1.5px solid var(--gray-300);background:var(--white);
+  color:var(--blue-700);font-family:'DM Mono',monospace;
+  font-size:13px;font-weight:500;text-align:right;width:100%;
+  transition:border-color .15s;
+}
+.inp-row input[type=number]:focus{outline:none;border-color:var(--blue-700);box-shadow:0 0 0 3px rgba(21,101,192,.1)}
+.inp-row input[type=number]::placeholder{color:var(--gray-400,#9CA3AF);font-style:italic}
+.inp-unit{font-size:11px;color:var(--gray-500);white-space:nowrap;min-width:28px;font-weight:500}
+.product-card{background:var(--gray-50);border:1px solid var(--gray-200,#E5E7EB);border-radius:var(--radius-md);padding:12px 14px;margin-bottom:10px}
+.product-card.last{margin-bottom:0}
+select.nbol-select{
+  height:34px;padding:0 10px;border-radius:var(--radius-sm);
+  border:1.5px solid var(--gray-300);background:var(--white);
+  color:var(--blue-700);font-family:'Inter',sans-serif;
+  font-size:13px;font-weight:500;width:100%;cursor:pointer;appearance:none;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' stroke='%236B7280' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+  background-repeat:no-repeat;background-position:right 10px center;
+}
+#boletas-rows .inp-block{margin-top:8px}
+
+/* ── Uplift total ─────────────────────────────────────────────────── */
+.divider{border:none;border-top:1px solid var(--gray-100);margin:.7rem 0}
+.u-section-lbl{font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:.05em;color:var(--gray-400,#9CA3AF);margin-bottom:6px}
+.urow{display:flex;justify-content:space-between;align-items:baseline;padding:3px 0;font-size:12px;border-bottom:1px solid var(--gray-50)}
+.urow:last-child{border-bottom:none}
+.ulbl{color:var(--gray-500)}
+.pos{color:var(--green-700);font-weight:500;font-family:'DM Mono',monospace}
+.uplift-total{
+  background:linear-gradient(135deg,var(--green-700),var(--green-800));
+  border-radius:var(--radius-md);padding:12px 16px;margin-top:10px;
+  display:flex;justify-content:space-between;align-items:center;
+  box-shadow:0 2px 8px rgba(30,92,46,.2);
+}
+.uplift-lbl{font-size:12px;font-weight:600;color:rgba(255,255,255,.85)}
+.uplift-val{font-size:22px;font-weight:700;color:var(--white);font-family:'DM Mono',monospace;letter-spacing:-.02em}
+
+/* ── Right panel ──────────────────────────────────────────────────── */
+.res-box{background:var(--blue-100);border:1px solid #BBDEFB;border-radius:var(--radius-md);padding:12px 14px;margin-bottom:14px}
+.res-box-title{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--blue-700);margin-bottom:10px;padding-bottom:8px;border-bottom:1px solid #BBDEFB}
+.res-row{display:flex;justify-content:space-between;align-items:baseline;padding:4px 0;font-size:12px;border-bottom:1px solid rgba(21,101,192,.08)}
+.res-row:last-child{border-bottom:none}
+.res-lbl{color:var(--gray-600,#4B5563)}
+.res-val{font-weight:600;font-family:'DM Mono',monospace;font-size:13px}
+.res-val.blu{color:var(--blue-700)}
+.res-val.grn{color:var(--green-700)}
+.budget-wrap{margin-bottom:14px}
+.budget-header{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:5px}
+.budget-header-lbl{font-size:11px;font-weight:600;color:var(--gray-700)}
+.budget-header-val{font-size:12px;font-weight:700;font-family:'DM Mono',monospace;color:var(--gray-700)}
+.budget-track{height:10px;border-radius:5px;background:var(--gray-100);overflow:hidden}
+.budget-fill{height:100%;border-radius:5px;transition:width .25s ease,background .2s;background:linear-gradient(90deg,var(--green-700),var(--green-500))}
+.budget-fill.over{background:linear-gradient(90deg,var(--red-700),#EF5350)}
+.budget-sub{display:flex;justify-content:space-between;font-size:10px;color:var(--gray-500);margin-top:4px}
+.hint{font-size:11px;color:var(--gray-400,#9CA3AF);margin-bottom:12px;font-style:italic}
+.sl-block{background:var(--gray-50);border:1px solid var(--gray-100);border-radius:var(--radius-md);padding:10px 12px;margin-bottom:8px}
+.sl-block:last-child{margin-bottom:0}
+.sl-top{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:6px}
+.sl-lbl{font-size:12px;color:var(--gray-700);font-weight:500}
+.sl-out{font-size:14px;font-weight:700;color:var(--blue-700);font-family:'DM Mono',monospace;background:var(--blue-100);padding:2px 8px;border-radius:4px}
+input[type=range]{width:100%;height:6px;appearance:none;background:var(--gray-200,#E5E7EB);border-radius:3px;cursor:pointer;margin:2px 0}
+input[type=range]::-webkit-slider-thumb{appearance:none;width:16px;height:16px;border-radius:50%;background:var(--blue-700);box-shadow:0 1px 4px rgba(21,101,192,.35);cursor:pointer;transition:transform .15s}
+input[type=range]::-webkit-slider-thumb:hover{transform:scale(1.2)}
+.sl-meta{display:flex;justify-content:space-between;font-size:10px;color:var(--gray-400,#9CA3AF);margin-top:4px}
+.sl-cost{font-size:11px;font-weight:600;font-family:'DM Mono',monospace;color:var(--red-700)}
+
+/* ── Semáforo ─────────────────────────────────────────────────────── */
+.sem{display:flex;align-items:center;gap:10px;padding:12px 16px;border-radius:var(--radius-md);font-size:13px;font-weight:500;margin-bottom:14px;box-shadow:var(--shadow-sm)}
+.sem-dot{width:10px;height:10px;border-radius:50%;flex-shrink:0}
+.sem.g{background:#F0FDF4;border:1px solid #BBF7D0;color:#14532D}
+.sem.g .sem-dot{background:#22C55E}
+.sem.y{background:#FFFBEB;border:1px solid #FDE68A;color:#78350F}
+.sem.y .sem-dot{background:#F59E0B}
+.sem.r{background:#FEF2F2;border:1px solid #FECACA;color:#7F1D1D}
+.sem.r .sem-dot{background:#EF4444}
+
+/* ── Argumento ────────────────────────────────────────────────────── */
+.arg-card{background:var(--white);border:1px solid var(--gray-100);border-radius:var(--radius-lg);padding:16px 18px;margin-bottom:14px;box-shadow:var(--shadow-sm);border-left:4px solid var(--green-700)}
+.arg-title{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--green-700);margin-bottom:8px}
+.arg-body{font-size:13px;line-height:1.7;color:var(--gray-700)}
+.actions{display:flex;gap:10px;flex-wrap:wrap}
+.btn-primary{display:inline-flex;align-items:center;gap:6px;height:38px;padding:0 18px;background:var(--green-800);color:var(--white);border:none;border-radius:var(--radius-sm);font-family:'Inter',sans-serif;font-size:13px;font-weight:600;cursor:pointer;transition:background .15s;box-shadow:0 1px 3px rgba(30,92,46,.3)}
+.btn-primary:hover{background:var(--green-900)}
+.btn-primary svg{width:15px;height:15px;stroke:white;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}
+.btn-secondary{display:inline-flex;align-items:center;gap:6px;height:38px;padding:0 16px;background:var(--white);color:var(--gray-700);border:1.5px solid var(--gray-300);border-radius:var(--radius-sm);font-family:'Inter',sans-serif;font-size:13px;font-weight:500;cursor:pointer;transition:border-color .15s}
+.btn-secondary:hover{border-color:var(--gray-500)}
+.btn-secondary svg{width:14px;height:14px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}
+
+/* ── Responsive ───────────────────────────────────────────────────── */
+@media(max-width:900px){.mcards{grid-template-columns:repeat(3,1fr)}.grid{grid-template-columns:1fr}}
+@media(max-width:560px){.mcards{grid-template-columns:repeat(2,1fr)}.inp-2col{grid-template-columns:1fr}.topbar-right{width:100%}select#sel{width:100%;min-width:0}}
+</style>
+</head>
+<body>
+
+<!-- ══ LOGIN ═══════════════════════════════════════════════════════ -->
+<div id="login-screen">
+  <div class="login-card">
+    <div class="login-logo">
+      <svg viewBox="0 0 24 24"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg>
+    </div>
+    <h1>Banca Empresa BGA</h1>
+    <p>Calculadora de Concesiones — Piloto comercial</p>
+    <div class="login-field">
+      <label>Acceso</label>
+      <input type="password" id="pwd" placeholder="Ingresa la clave de acceso"
+             onkeydown="if(event.key==='Enter') doLogin()">
+    </div>
+    <button class="login-btn" onclick="doLogin()">Ingresar</button>
+    <div class="login-error" id="login-error">Clave incorrecta. Intenta nuevamente.</div>
+  </div>
+  <div class="login-footer">Banco Ganadero · Uso interno · Confidencial</div>
+</div>
+
+<!-- ══ APP ═════════════════════════════════════════════════════════ -->
+<div id="app">
+<div class="app" id="root"></div>
+</div>
+
+<script>
+// ══════════════════════════════════════════════════════════════════
+// CLAVE DE ACCESO — cambiar antes de publicar
+// ══════════════════════════════════════════════════════════════════
+const ACCESS_KEY = "BGA2026";
+
+function doLogin() {
+  const val = document.getElementById("pwd").value;
+  const err = document.getElementById("login-error");
+  if (val === ACCESS_KEY) {
+    document.getElementById("login-screen").style.display = "none";
+    document.getElementById("app").style.display = "block";
+    loadData();
+  } else {
+    err.classList.add("show");
+    document.getElementById("pwd").value = "";
+    document.getElementById("pwd").focus();
+    setTimeout(() => err.classList.remove("show"), 3000);
+  }
+}
+
+// ══════════════════════════════════════════════════════════════════
+// DATOS DE CLIENTES — reemplazar con datos reales del Script 36
+// ══════════════════════════════════════════════════════════════════
+const DEMO_CLIENTES = [
+  {n:"Import Export Las Lomas Ltda.",r:"Santa Cruz",b:"Corporativa",g:1,sa:420000,fo:26200,ti:9.0,tCA:1.0,tDPF:3.0,sCC:85000,sCA:60000,sDPF:190000},
+  {n:"Gestower S.R.L.",r:"Santa Cruz",b:"Productiva",g:1,sa:280000,fo:12100,ti:8.0,tCA:1.0,tDPF:3.0,sCC:42000,sCA:18000,sDPF:0},
+  {n:"Asoc. Productores Cañeros Soca",r:"Santa Cruz",b:"Corporativa",g:1,sa:750000,fo:38700,ti:8.4,tCA:1.2,tDPF:3.2,sCC:95000,sCA:55000,sDPF:120000},
+  {n:"Empresa Envases Papeles Cartones",r:"Santa Cruz",b:"Corporativa",g:2,sa:190000,fo:52300,ti:8.0,tCA:1.5,tDPF:3.5,sCC:380000,sCA:220000,sDPF:940000},
+  {n:"Alprobol Agro S.R.L.",r:"Santa Cruz",b:"Productiva",g:1,sa:540000,fo:24300,ti:8.5,tCA:1.0,tDPF:3.0,sCC:68000,sCA:32000,sDPF:0},
+  {n:"Richard Velasco Melgar",r:"Beni",b:"Corporativa",g:1,sa:890000,fo:58900,ti:8.9,tCA:1.3,tDPF:3.3,sCC:145000,sCA:88000,sDPF:310000},
+  {n:"Inversiones Credicorp Bolivia",r:"La Paz",b:"Corporativa",g:2,sa:120000,fo:63700,ti:8.0,tCA:1.5,tDPF:3.8,sCC:450000,sCA:280000,sDPF:1200000},
+  {n:"Papelera Mendoza (Copelme S.A.)",r:"Cochabamba",b:"Corporativa",g:2,sa:95000,fo:80100,ti:8.0,tCA:1.8,tDPF:4.0,sCC:520000,sCA:340000,sDPF:1580000},
+  {n:"Franz Osvaldo Guzman Canedo",r:"La Paz",b:"Productiva",g:1,sa:160000,fo:7700,ti:8.5,tCA:1.0,tDPF:3.0,sCC:28000,sCA:12000,sDPF:0},
+  {n:"Premoltec S.R.L.",r:"Santa Cruz",b:"Pyme",g:1,sa:185000,fo:8500,ti:8.2,tCA:1.0,tDPF:3.0,sCC:29000,sCA:14000,sDPF:0},
+];
+
+const DEMO_PARAMS = {
+  FTP_CC:0.038, FTP_CA:0.035, FTP_DPF:0.042,
+  ENC_CC:0.12,  ENC_CA:0.12,  ENC_DPF:0.07,
+  ING_EMP:150,  COM_BOL:0.015,
+  COM_GIRO_PCT:0.0008, COM_GIRO_FIJA:12,
+  MIN_PCT:0.70
+};
+
+// ══════════════════════════════════════════════════════════════════
+// MOTOR
+// ══════════════════════════════════════════════════════════════════
+const $  = id => document.getElementById(id);
+const usd = v => "$" + Math.round(Math.abs(v)).toLocaleString("es-BO");
+let CL = [], P = {}, idx = 0;
+
+function loadData() { CL = DEMO_CLIENTES; P = DEMO_PARAMS; buildUI(); }
+
+function buildUI() {
+  const root = $("root");
+  root.innerHTML = `
+  <div class="topbar">
+    <div class="topbar-logo"><svg viewBox="0 0 24 24"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg></div>
+    <div class="topbar-title">
+      <h1>Calculadora de Concesiones</h1>
+      <p>Banca Empresa BGA · Piloto de negociación comercial</p>
+    </div>
+    <div class="topbar-right">
+      <div class="topbar-select-wrap">
+        <label>Cliente</label>
+        <select id="sel"></select>
+      </div>
+      <button class="logout-btn" onclick="logout()">Cerrar sesión</button>
+    </div>
+  </div>
+
+  <div class="mcards" id="mcards"></div>
+
+  <div class="grid">
+    <div class="panel">
+      <div class="panel-header">
+        <div class="panel-icon grn"><svg viewBox="0 0 24 24"><line x1="12" y1="19" x2="12" y2="5"/><polyline points="5 12 12 5 19 12"/></svg></div>
+        <div><div class="panel-title">El cliente trae</div><div class="panel-sub">Ingresa la reciprocidad ofrecida</div></div>
+      </div>
+      <div class="pasivos-box">
+        <div class="pasivos-box-title">Pasivos</div>
+        <div class="inp-group">
+          <div class="inp-group-title">Cuenta Corriente</div>
+          <div class="inp-block"><div class="inp-lbl">Saldo adicional</div>
+          <div class="inp-row"><input type="number" id="iCC" min="0" step="5000" placeholder="0"><span class="inp-unit">USD</span></div></div>
+        </div>
+        <div class="inp-group">
+          <div class="inp-group-title">Caja de Ahorro</div>
+          <div class="inp-2col">
+            <div class="inp-block"><div class="inp-lbl">Saldo adicional</div>
+            <div class="inp-row"><input type="number" id="iCA" min="0" step="5000" placeholder="0"><span class="inp-unit">USD</span></div></div>
+            <div class="inp-block"><div class="inp-lbl">Tasa CA vigente</div>
+            <div class="inp-row"><input type="number" id="iTCA" min="0" max="10" step="0.1" placeholder="1.0"><span class="inp-unit">%</span></div></div>
+          </div>
+        </div>
+        <div class="inp-group" style="margin-bottom:0">
+          <div class="inp-group-title">Depósito a Plazo Fijo (DPF)</div>
+          <div class="inp-2col">
+            <div class="inp-block"><div class="inp-lbl">Saldo DPF</div>
+            <div class="inp-row"><input type="number" id="iDPF" min="0" step="10000" placeholder="0"><span class="inp-unit">USD</span></div></div>
+            <div class="inp-block"><div class="inp-lbl">Tasa DPF vigente</div>
+            <div class="inp-row"><input type="number" id="iTDPF" min="0" max="10" step="0.1" placeholder="3.0"><span class="inp-unit">%</span></div></div>
+          </div>
+        </div>
+      </div>
+      <div class="product-card">
+        <div class="inp-group-title">Pago de Planilla</div>
+        <div class="inp-block"><div class="inp-lbl">Empleados en planilla BGA</div>
+        <div class="inp-row"><input type="number" id="iEMP" min="0" step="5" placeholder="0"><span class="inp-unit">emp.</span></div></div>
+      </div>
+      <div class="product-card">
+        <div class="inp-group-title">Boletas de Garantía</div>
+        <div class="inp-block"><div class="inp-lbl">Número de boletas</div>
+        <select id="nBOL" class="nbol-select" onchange="renderBoletas()">
+          <option value="0">— seleccionar —</option>
+          <option value="1">1 boleta</option>
+          <option value="2">2 boletas</option>
+          <option value="3">3 boletas</option>
+        </select></div>
+        <div id="boletas-rows"></div>
+      </div>
+      <div class="product-card last">
+        <div class="inp-group-title">Giros y Cambios</div>
+        <div class="inp-2col">
+          <div class="inp-block"><div class="inp-lbl">N° giros por año</div>
+          <div class="inp-row"><input type="number" id="iGIROS_N" min="0" step="1" placeholder="0"><span class="inp-unit">giros</span></div></div>
+          <div class="inp-block"><div class="inp-lbl">Volumen anual</div>
+          <div class="inp-row"><input type="number" id="iGIROS_V" min="0" step="10000" placeholder="0"><span class="inp-unit">USD</span></div></div>
+        </div>
+      </div>
+      <div class="divider"></div>
+      <div class="u-section-lbl">Presupuesto de concesión por producto</div>
+      <div class="urow"><span class="ulbl">Cuenta Corriente (FTP)</span><span class="pos" id="uCC">$0/año</span></div>
+      <div class="urow"><span class="ulbl">Caja de Ahorro (FTP − tasa)</span><span class="pos" id="uCA">$0/año</span></div>
+      <div class="urow"><span class="ulbl">DPF (FTP − tasa pactada)</span><span class="pos" id="uDPF">$0/año</span></div>
+      <div class="urow"><span class="ulbl">Pago de sueldos</span><span class="pos" id="uEMP">$0/año</span></div>
+      <div class="urow"><span class="ulbl">Boletas de garantía</span><span class="pos" id="uBOL">$0/año</span></div>
+      <div class="urow"><span class="ulbl">Giros y cambios</span><span class="pos" id="uGIROS">$0/año</span></div>
+      <div class="uplift-total">
+        <span class="uplift-lbl">Presupuesto de concesión total</span>
+        <span class="uplift-val" id="upliftTotal">$0 / año</span>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-header">
+        <div class="panel-icon blu"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><line x1="3" y1="12" x2="9" y2="12"/><line x1="15" y1="12" x2="21" y2="12"/><line x1="12" y1="3" x2="12" y2="9"/><line x1="12" y1="15" x2="12" y2="21"/></svg></div>
+        <div><div class="panel-title">Oferta del ejecutivo</div><div class="panel-sub">Distribuye el presupuesto de concesión</div></div>
+      </div>
+      <div class="res-box">
+        <div class="res-box-title">Resumen de la propuesta</div>
+        <div class="res-row"><span class="res-lbl">Tasa activa actual</span><span class="res-val" id="rTasaAct">—</span></div>
+        <div class="res-row"><span class="res-lbl">Tasa activa propuesta</span><span class="res-val blu" id="rTasaNueva">—</span></div>
+        <div class="res-row"><span class="res-lbl">Rendimiento CA actual</span><span class="res-val" id="rCAact">—</span></div>
+        <div class="res-row"><span class="res-lbl">Rendimiento CA propuesto</span><span class="res-val blu" id="rCAnueva">—</span></div>
+        <div class="res-row"><span class="res-lbl">Rendimiento DPF actual</span><span class="res-val" id="rDPFact">—</span></div>
+        <div class="res-row"><span class="res-lbl">Rendimiento DPF propuesto</span><span class="res-val blu" id="rDPFnueva">—</span></div>
+        <div class="res-row"><span class="res-lbl">Subsidio costo fijo</span><span class="res-val grn" id="rSub">$0/año</span></div>
+      </div>
+      <div class="budget-wrap">
+        <div class="budget-header">
+          <span class="budget-header-lbl">Presupuesto de concesión usado</span>
+          <span class="budget-header-val" id="budgetUsado">$0 / $0</span>
+        </div>
+        <div class="budget-track"><div class="budget-fill" id="budgetBar" style="width:0%"></div></div>
+        <div class="budget-sub"><span id="budgetRestante">Disponible: $0</span><span id="budgetPct">0%</span></div>
+      </div>
+      <div class="hint">Mueve un slider — los demás se ajustan para respetar el presupuesto de concesión</div>
+      <div class="sl-block">
+        <div class="sl-top"><span class="sl-lbl">Mejora tasa activa crédito</span><span class="sl-out" id="oTASA">0 bps</span></div>
+        <input type="range" id="sTASA" min="0" max="200" step="5" value="0">
+        <div class="sl-meta"><span>0 bps</span><span class="sl-cost" id="costTASA">$0/año</span><span>200 bps</span></div>
+      </div>
+      <div class="sl-block">
+        <div class="sl-top"><span class="sl-lbl">Mejora rendimiento CA</span><span class="sl-out" id="oRCA">0 bps</span></div>
+        <input type="range" id="sRCA" min="0" max="200" step="5" value="0">
+        <div class="sl-meta"><span>0 bps</span><span class="sl-cost" id="costRCA">$0/año</span><span>200 bps</span></div>
+      </div>
+      <div class="sl-block">
+        <div class="sl-top"><span class="sl-lbl">Mejora rendimiento DPF</span><span class="sl-out" id="oRDPF">0 bps</span></div>
+        <input type="range" id="sRDPF" min="0" max="200" step="5" value="0">
+        <div class="sl-meta"><span>0 bps</span><span class="sl-cost" id="costRDPF">$0/año</span><span>200 bps</span></div>
+      </div>
+      <div class="sl-block">
+        <div class="sl-top"><span class="sl-lbl">Subsidio costo fijo</span><span class="sl-out" id="oSUB">$0</span></div>
+        <input type="range" id="sSUB" min="0" max="100" step="1" value="0">
+        <div class="sl-meta"><span>$0</span><span class="sl-cost" id="costSUB">$0/año</span><span id="maxSubLbl">$0</span></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="sem g" id="sem"><div class="sem-dot"></div><span id="semTxt">Ingresa lo que el cliente trae para ver el presupuesto de concesión disponible</span></div>
+  <div class="arg-card"><div class="arg-title">Resumen del deal</div><div class="arg-body" id="arg"><em style="color:var(--gray-400)">El resumen aparece aquí cuando configures la negociación.</em></div></div>
+  <div class="actions">
+    <button class="btn-primary" onclick="window.print()"><svg viewBox="0 0 24 24"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 01-2-2V9a2 2 0 012-2h16a2 2 0 012 2v7a2 2 0 01-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>Imprimir propuesta</button>
+    <button class="btn-secondary" onclick="resetForm()"><svg viewBox="0 0 24 24"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 102.13-9.36L1 10"/></svg>Limpiar</button>
+  </div>`;
+
+  const selEl = $("sel");
+  CL.forEach((c,i) => {
+    const o = document.createElement("option");
+    o.value = i; o.textContent = c.n + " · " + c.r;
+    selEl.appendChild(o);
+  });
+  selEl.addEventListener("change", initClient);
+  ["iCC","iCA","iTCA","iDPF","iTDPF","iEMP","iGIROS_N","iGIROS_V"].forEach(id => $(id).addEventListener("input", calc));
+  ["sTASA","sRCA","sRDPF","sSUB"].forEach(id => $(id).addEventListener("input", () => { adjustOthers(id); calc(); }));
+  initClient();
+}
+
+function logout() {
+  document.getElementById("app").style.display = "none";
+  document.getElementById("login-screen").style.display = "flex";
+  document.getElementById("pwd").value = "";
+}
+
+function initClient() {
+  idx = parseInt($("sel").value);
+  ["iCC","iCA","iTCA","iDPF","iTDPF","iEMP","iGIROS_N","iGIROS_V"].forEach(id => $(id).value = "");
+  ["sTASA","sRCA","sRDPF","sSUB"].forEach(id => $(id).value = 0);
+  $("nBOL").value = "0"; $("boletas-rows").innerHTML = "";
+  renderCards(); calc();
+}
+
+function resetForm() {
+  ["iCC","iCA","iTCA","iDPF","iTDPF","iEMP","iGIROS_N","iGIROS_V"].forEach(id => $(id).value = "");
+  ["sTASA","sRCA","sRDPF","sSUB"].forEach(id => $(id).value = 0);
+  $("nBOL").value = "0"; $("boletas-rows").innerHTML = ""; calc();
+}
+
+function renderCards() {
+  const c = CL[idx];
+  const pas = c.sCC + c.sCA + c.sDPF;
+  $("mcards").innerHTML = `
+    <div class="mc"><div class="mc-l">Resultado FO actual</div><div class="mc-v">${usd(c.fo)}</div><div class="mc-s">USD / año</div></div>
+    <div class="mc"><div class="mc-l">Saldo crédito</div><div class="mc-v">${usd(c.sa)}</div><div class="mc-s">USD promedio</div></div>
+    <div class="mc blue"><div class="mc-l">Tasa activa</div><div class="mc-v blu">${c.ti.toFixed(1)}%</div><div class="mc-s">vigente</div></div>
+    <div class="mc blue"><div class="mc-l">Tasa CA</div><div class="mc-v blu">${c.tCA.toFixed(1)}%</div><div class="mc-s">vigente</div></div>
+    <div class="mc blue"><div class="mc-l">Tasa DPF</div><div class="mc-v blu">${c.tDPF.toFixed(1)}%</div><div class="mc-s">vigente</div></div>
+    <div class="mc"><div class="mc-l">Pasivos totales (CC, CA, DPF)</div><div class="mc-v">${usd(pas)}</div><div class="mc-s">USD actual</div></div>`;
+}
+
+function renderBoletas() {
+  const n = parseInt($("nBOL").value)||0;
+  const c = $("boletas-rows"); c.innerHTML = "";
+  for(let i=1;i<=n;i++){
+    const d=document.createElement("div"); d.className="inp-block"; d.style.marginTop="8px";
+    d.innerHTML=`<div class="inp-lbl">Monto boleta ${i}</div><div class="inp-row"><input type="number" id="iBOL_${i}" min="0" step="10000" placeholder="0" oninput="calc()"><span class="inp-unit">USD</span></div>`;
+    c.appendChild(d);
+  }
+  calc();
+}
+
+function getU() {
+  const c=CL[idx];
+  const cc=parseFloat($("iCC").value)||0, ca=parseFloat($("iCA").value)||0;
+  const tCA=parseFloat($("iTCA").value)||c.tCA;
+  const dpf=parseFloat($("iDPF").value)||0, tDPF=parseFloat($("iTDPF").value)||c.tDPF;
+  const emp=parseFloat($("iEMP").value)||0;
+  const giN=parseFloat($("iGIROS_N").value)||0, giV=parseFloat($("iGIROS_V").value)||0;
+  const n=parseInt($("nBOL").value)||0; let bol=0;
+  for(let i=1;i<=n;i++) bol+=parseFloat(($("iBOL_"+i)||{}).value)||0;
+  const uCC=cc*(P.FTP_CC*(1-P.ENC_CC));
+  const uCA=Math.max(0,ca*(P.FTP_CA*(1-P.ENC_CA)-(tCA/100)));
+  const uDPF=Math.max(0,dpf*(P.FTP_DPF*(1-P.ENC_DPF)-(tDPF/100)));
+  const uEMP=emp*P.ING_EMP, uBOL=bol*P.COM_BOL;
+  const uGIROS=giN*P.COM_GIRO_FIJA+giV*P.COM_GIRO_PCT;
+  return{cc,ca,tCA,dpf,tDPF,emp,bol,giN,giV,uCC,uCA,uDPF,uEMP,uBOL,uGIROS,
+         total:Math.max(0,uCC+uCA+uDPF+uEMP+uBOL+uGIROS)};
+}
+
+function calc() {
+  const c=CL[idx]; const u=getU(); const B=u.total;
+  $("uCC").textContent=u.uCC>0?"+"+usd(u.uCC)+"/año":"$0/año";
+  $("uCA").textContent=u.uCA>0?"+"+usd(u.uCA)+"/año":"$0/año";
+  $("uDPF").textContent=u.uDPF>0?"+"+usd(u.uDPF)+"/año":"$0/año";
+  $("uEMP").textContent=u.uEMP>0?"+"+usd(u.uEMP)+"/año":"$0/año";
+  $("uBOL").textContent=u.uBOL>0?"+"+usd(u.uBOL)+"/año":"$0/año";
+  $("uGIROS").textContent=u.uGIROS>0?"+"+usd(u.uGIROS)+"/año":"$0/año";
+  $("upliftTotal").textContent=usd(B)+" / año";
+  const bTA=parseInt($("sTASA").value),bCA=parseInt($("sRCA").value);
+  const bDPF=parseInt($("sRDPF").value),pSUB=parseInt($("sSUB").value)/100;
+  const sCA_t=c.sCA+u.ca, sDPF_t=c.sDPF+u.dpf;
+  const cTA=c.sa>0?c.sa*(bTA/10000):0;
+  const cCA=sCA_t>0?sCA_t*(bCA/10000):0;
+  const cDPF=sDPF_t>0?sDPF_t*(bDPF/10000):0;
+  const cSUB=B*pSUB;
+  const used=cTA+cCA+cDPF+cSUB, rest=B-used;
+  const over=used>B+0.5, pct=B>0?Math.min(used/B*100,100):0;
+  const tN=c.ti-(bTA/100), caN=u.tCA+(bCA/100), dpfN=u.tDPF+(bDPF/100), subU=Math.round(cSUB);
+  $("rTasaAct").textContent=c.sa>0?c.ti.toFixed(1)+"%":"sin crédito";
+  $("rTasaNueva").textContent=c.sa>0?tN.toFixed(2)+"% ("+(bTA>0?"-"+bTA+" bps":"sin cambio")+")":"—";
+  $("rCAact").textContent=u.tCA.toFixed(1)+"%";
+  $("rCAnueva").textContent=caN.toFixed(2)+"% ("+(bCA>0?"+"+bCA+" bps":"sin cambio")+")";
+  $("rDPFact").textContent=u.tDPF.toFixed(1)+"%";
+  $("rDPFnueva").textContent=dpfN.toFixed(2)+"% ("+(bDPF>0?"+"+bDPF+" bps":"sin cambio")+")";
+  $("rSub").textContent=subU>0?usd(subU)+"/año":"$0/año";
+  $("oTASA").textContent=bTA>0?"-"+bTA+" bps → "+tN.toFixed(2)+"%":"0 bps";
+  $("oRCA").textContent=bCA>0?"+"+bCA+" bps → "+caN.toFixed(2)+"%":"0 bps";
+  $("oRDPF").textContent=bDPF>0?"+"+bDPF+" bps → "+dpfN.toFixed(2)+"%":"0 bps";
+  $("oSUB").textContent=subU>0?usd(subU)+"/año":"$0";
+  $("costTASA").textContent=usd(cTA)+"/año"; $("costRCA").textContent=usd(cCA)+"/año";
+  $("costRDPF").textContent=usd(cDPF)+"/año"; $("costSUB").textContent=usd(cSUB)+"/año";
+  $("maxSubLbl").textContent=usd(B);
+  $("budgetUsado").textContent=usd(used)+" / "+usd(B);
+  $("budgetBar").style.width=pct+"%";
+  $("budgetBar").className="budget-fill"+(over?" over":"");
+  $("budgetRestante").textContent=(rest>=0?"Disponible: ":"Excedido: ")+usd(Math.abs(rest));
+  $("budgetPct").textContent=Math.round(pct)+"%";
+  const sem=$("sem"),semTxt=$("semTxt"),dot=sem.querySelector(".sem-dot");
+  if(B===0){sem.className="sem g";dot.style.background="#22C55E";semTxt.textContent="Ingresa lo que el cliente trae para ver el presupuesto de concesión disponible";}
+  else if(over){sem.className="sem r";dot.style.background="#EF4444";semTxt.textContent="Excediste el presupuesto de concesión en "+usd(Math.abs(rest))+" — reduce alguna concesión";}
+  else if(used===0){sem.className="sem g";dot.style.background="#22C55E";semTxt.textContent="Presupuesto de concesión disponible: "+usd(B)+"/año — mueve los sliders para distribuirlo";}
+  else if(rest>B*0.05){sem.className="sem y";dot.style.background="#F59E0B";semTxt.textContent="Quedan "+usd(rest)+" en el presupuesto de concesión — puedes mejorar la oferta";}
+  else{sem.className="sem g";dot.style.background="#22C55E";semTxt.textContent="Presupuesto de concesión distribuido — propuesta equilibrada";}
+  const arg=$("arg");
+  if(B===0){arg.innerHTML="<em style='color:var(--gray-400)'>El resumen aparece aquí cuando configures la negociación.</em>";return;}
+  const pc=[],pe=[];
+  if(u.cc>0)   pc.push("<strong>"+usd(u.cc)+"</strong> en CC (genera "+usd(u.uCC)+"/año)");
+  if(u.ca>0)   pc.push("<strong>"+usd(u.ca)+"</strong> en CA al "+u.tCA.toFixed(1)+"% (genera "+usd(u.uCA)+"/año)");
+  if(u.dpf>0)  pc.push("<strong>"+usd(u.dpf)+"</strong> en DPF al "+u.tDPF.toFixed(1)+"% (genera "+usd(u.uDPF)+"/año)");
+  if(u.emp>0)  pc.push("<strong>"+Math.round(u.emp)+" empleados</strong> en planilla (genera "+usd(u.uEMP)+"/año)");
+  if(u.bol>0)  pc.push("boletas por <strong>"+usd(u.bol)+"</strong> (genera "+usd(u.uBOL)+"/año)");
+  if(u.giN>0)  pc.push("<strong>"+Math.round(u.giN)+" giros/año</strong> por "+usd(u.giV)+" de volumen (genera "+usd(u.uGIROS)+"/año)");
+  if(bTA>0&&c.sa>0) pe.push("tasa activa <strong>"+c.ti.toFixed(1)+"% → "+tN.toFixed(2)+"%</strong>");
+  if(bCA>0)    pe.push("rendimiento CA <strong>"+u.tCA.toFixed(1)+"% → "+caN.toFixed(2)+"%</strong>");
+  if(bDPF>0)   pe.push("rendimiento DPF <strong>"+u.tDPF.toFixed(1)+"% → "+dpfN.toFixed(2)+"%</strong>");
+  if(subU>0)   pe.push("subsidio de <strong>"+usd(subU)+"/año</strong>");
+  let t="<strong>"+CL[idx].n+"</strong> — ";
+  if(pc.length) t+="el cliente trae "+pc.join(", ")+", generando un presupuesto de concesión de <strong>"+usd(B)+"/año</strong>. ";
+  if(pe.length) t+="El banco puede ofrecer "+pe.join(", ")+". ";
+  if(over) t+="<strong style='color:var(--red-700)'>Excedido en "+usd(Math.abs(rest))+" — ajustar.</strong>";
+  else if(rest>0) t+="Quedan <strong>"+usd(rest)+"/año</strong> en el presupuesto de concesión.";
+  else t+="Presupuesto de concesión distribuido al 100%.";
+  arg.innerHTML=t;
+}
+
+function adjustOthers(movedId) {
+  const c=CL[idx]; const u=getU(); const B=u.total; if(B===0)return;
+  const bTA=parseInt($("sTASA").value),bCA=parseInt($("sRCA").value);
+  const bDPF=parseInt($("sRDPF").value),pSUB=parseInt($("sSUB").value)/100;
+  const sCA=c.sCA+u.ca, sDPF=c.sDPF+u.dpf;
+  const costs={sTASA:c.sa>0?c.sa*(bTA/10000):0,sRCA:sCA>0?sCA*(bCA/10000):0,
+               sRDPF:sDPF>0?sDPF*(bDPF/10000):0,sSUB:B*pSUB};
+  const moved=costs[movedId], remaining=Math.max(0,B-moved);
+  const others=["sTASA","sRCA","sRDPF","sSUB"].filter(id=>id!==movedId);
+  const otherTotal=others.reduce((s,id)=>s+costs[id],0);
+  if(otherTotal<=0||remaining>=otherTotal)return;
+  const ratio=remaining/otherTotal;
+  others.forEach(id=>{
+    const cur=parseInt($(id).value); if(cur===0)return;
+    $(id).value=id==="sSUB"?Math.round(Math.min(cur*ratio)):Math.round(Math.min(cur*ratio)/5)*5;
+  });
+}
+</script>
+</body>
+</html>
